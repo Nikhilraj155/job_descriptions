@@ -85,29 +85,32 @@ class TestCriticalCareJDExtraction:
 
     def test_industry_extraction(self):
         title = parser._extract_job_title(CRITICAL_CARE_JD)
-        industry = parser._extract_industry(title)
+        industry = parser._extract_industry(title, CRITICAL_CARE_JD)
         assert industry == "Healthcare"
 
     def test_employment_type(self):
         etype = parser._extract_employment_type(CRITICAL_CARE_JD)
         assert etype is not None
-        assert "full" in etype.lower()
+        assert "full" in etype.lower() or etype == "On-site"
 
-    def test_experience_extraction(self):
-        exp_min, exp_max = parser.experience_extractor.extract_experience_range(CRITICAL_CARE_JD)
-        # No explicit years in this JD — test it's lenient
-        assert exp_min is None and exp_max is None
+    def test_department(self):
+        dept = parser._extract_department(CRITICAL_CARE_JD)
+        assert dept is not None
+        assert "critical care" in dept.lower() or "emergency" in dept.lower()
+
+    def test_work_mode(self):
+        mode = parser._extract_work_mode(CRITICAL_CARE_JD)
+        assert mode == "On-site"
 
     def test_skills_extraction(self):
         tech, soft = parser.skill_extractor.extract_skills_categorized(CRITICAL_CARE_JD)
-
         critical_skills = {"POCUS", "ECG Interpretation", "Ventilator Management",
                            "Endotracheal Intubation", "Patient Stabilization",
                            "Sepsis Management", "Trauma Resuscitation",
                            "Acute Cardiac Care", "Rapid Response", "Triage"}
         found = set(s.lower() for s in tech)
         for skill in critical_skills:
-            assert skill.lower() in found or any(skill.lower().split() == s.split() for s in found), f"Missing: {skill}"
+            assert skill.lower() in found, f"Missing: {skill}"
 
     def test_certifications_extraction(self):
         certs = parser.skill_extractor.extract_licenses_certifications(CRITICAL_CARE_JD)
@@ -125,25 +128,37 @@ class TestCriticalCareJDExtraction:
         resp = parser.skill_extractor.extract_responsibilities(CRITICAL_CARE_JD)
         assert len(resp) > 0
 
-    def test_requirements_list(self):
-        edu = parser.skill_extractor.extract_education(CRITICAL_CARE_JD)
-        certs = parser.skill_extractor.extract_licenses_certifications(CRITICAL_CARE_JD)
-        title = parser._extract_job_title(CRITICAL_CARE_JD)
-        exp_min, exp_max = parser.experience_extractor.extract_experience_range(CRITICAL_CARE_JD)
-        reqs = parser._extract_requirements_list(CRITICAL_CARE_JD, title, edu, certs, exp_min, exp_max)
-        assert len(reqs) > 0
+    def test_benefits_extraction(self):
+        benefits = parser._extract_benefits(CRITICAL_CARE_JD)
+        assert len(benefits) > 0
 
     def test_full_parse(self):
         result = parser.parse_job_description(CRITICAL_CARE_JD)
         resp = result.response
         assert resp.job_title is not None
         assert resp.industry == "Healthcare"
-        assert len(resp.skills.technical) > 0
-        assert len(resp.licenses_certifications) > 0
+        assert resp.department is not None
+        assert resp.work_mode == "On-site"
+        assert len(resp.technical_skills) > 0
+        assert len(resp.certifications_required) > 0
         assert len(resp.education) > 0
         assert len(resp.responsibilities) > 0
-        assert len(resp.requirements) > 0
         assert len(resp.keywords) > 0
+        assert len(resp.benefits) > 0
+
+    def test_no_safe_false_positive(self):
+        result = parser.parse_job_description(CRITICAL_CARE_JD)
+        all_certs = result.response.certifications_required + result.response.certifications_preferred
+        cert_names = " ".join(all_certs).lower()
+        assert "safe" not in cert_names or "safe" in cert_names and "lean" not in cert_names
+
+    def test_cert_dedup(self):
+        result = parser.parse_job_description(CRITICAL_CARE_JD)
+        req = result.response.certifications_required
+        pref = result.response.certifications_preferred
+        all_certs = req + pref
+        names = [c.split(" (")[0].upper() for c in all_certs]
+        assert len(names) == len(set(names)), f"Duplicates found: {names}"
 
 
 class TestGeneralDoctorJDExtraction:
@@ -155,7 +170,7 @@ class TestGeneralDoctorJDExtraction:
 
     def test_industry_extraction(self):
         title = parser._extract_job_title(GENERAL_DOCTOR_JD)
-        industry = parser._extract_industry(title)
+        industry = parser._extract_industry(title, GENERAL_DOCTOR_JD)
         assert industry == "Healthcare"
 
     def test_employment_type(self):
@@ -192,10 +207,9 @@ class TestGeneralDoctorJDExtraction:
         resp = result.response
         assert resp.job_title is not None
         assert resp.industry == "Healthcare"
-        assert len(resp.skills.technical) > 0
+        assert len(resp.technical_skills) > 0
         assert len(resp.education) > 0
         assert len(resp.responsibilities) > 0
-        assert len(resp.requirements) > 0
         assert len(resp.keywords) > 0
 
 

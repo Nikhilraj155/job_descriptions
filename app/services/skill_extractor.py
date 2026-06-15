@@ -233,7 +233,8 @@ class SkillExtractorService:
 
         for line in lines:
             stripped = line.strip().lower().rstrip(":")
-            if any(h == stripped for h in _RESPONSIBILITY_HEADERS):
+            normalized_stripped = stripped.replace("&", "and")
+            if any(h == stripped or h == normalized_stripped for h in _RESPONSIBILITY_HEADERS):
                 in_section = True
                 continue
 

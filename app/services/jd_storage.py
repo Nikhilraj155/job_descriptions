@@ -28,11 +28,11 @@ def save_job_description(
                 salary_min=result.salary_min,
                 salary_max=result.salary_max,
                 salary_currency=result.salary_currency,
-                experience_min=data.experience_required.min_years,
-                experience_max=data.experience_required.max_years,
+                experience_min=None,
+                experience_max=None,
                 summary=result.summary,
                 industry=data.industry,
-                requirements=json.dumps(data.requirements, ensure_ascii=False) if data.requirements else None,
+                requirements=json.dumps(data.experience_required, ensure_ascii=False) if data.experience_required else None,
                 keywords=json.dumps(data.keywords, ensure_ascii=False) if data.keywords else None,
                 created_at=datetime.utcnow().isoformat(),
             )
@@ -45,18 +45,19 @@ def save_job_description(
             for skill in result.preferred_skills:
                 db.add(JobSkill(job_id=job.id, skill=skill, is_required=False, category="technical"))
 
-            for s in data.skills.soft:
+            for s in data.soft_skills:
                 db.add(JobSkill(job_id=job.id, skill=s, is_required=True, category="soft"))
 
-            for edu in data.education:
+            for degree in data.education:
                 db.add(JobEducationRequirement(
                     job_id=job.id,
-                    degree=edu.degree,
-                    required=edu.required,
+                    degree=degree,
+                    required=True,
                 ))
 
-            for cert in data.licenses_certifications:
-                db.add(JobCertification(job_id=job.id, name=cert.name, required=cert.required))
+            all_certs = data.certifications_required + data.certifications_preferred
+            for cert in all_certs:
+                db.add(JobCertification(job_id=job.id, name=cert, required=cert in data.certifications_required))
 
             for resp in data.responsibilities:
                 db.add(JobResponsibility(job_id=job.id, responsibility=resp))

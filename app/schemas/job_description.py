@@ -2,26 +2,6 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 
 
-class EducationRequirementSchema(BaseModel):
-    degree: Optional[str] = None
-    required: bool = True
-
-
-class LicenseCertificationSchema(BaseModel):
-    name: str
-    required: bool = True
-
-
-class SkillCategorySchema(BaseModel):
-    technical: List[str] = Field(default_factory=list)
-    soft: List[str] = Field(default_factory=list)
-
-
-class ExperienceRequirementSchema(BaseModel):
-    min_years: Optional[float] = None
-    max_years: Optional[float] = None
-
-
 class JobDescriptionParseRequest(BaseModel):
     job_description_text: str = Field(
         ...,
@@ -31,14 +11,21 @@ class JobDescriptionParseRequest(BaseModel):
     )
 
 
-class JobDescriptionParseResponse(BaseModel):
+class MedicalJobDescriptionResponse(BaseModel):
     job_title: Optional[str] = None
+    department: Optional[str] = None
     industry: Optional[str] = None
     employment_type: Optional[str] = None
-    experience_required: ExperienceRequirementSchema = Field(default_factory=ExperienceRequirementSchema)
-    education: List[EducationRequirementSchema] = Field(default_factory=list)
-    licenses_certifications: List[LicenseCertificationSchema] = Field(default_factory=list)
-    skills: SkillCategorySchema = Field(default_factory=SkillCategorySchema)
+    work_mode: Optional[str] = None
+    location: Optional[str] = None
+    education: List[str] = Field(default_factory=list)
+    certifications_required: List[str] = Field(default_factory=list)
+    certifications_preferred: List[str] = Field(default_factory=list)
+    experience_required: List[str] = Field(default_factory=list)
+    technical_skills: List[str] = Field(default_factory=list)
+    soft_skills: List[str] = Field(default_factory=list)
     responsibilities: List[str] = Field(default_factory=list)
-    requirements: List[str] = Field(default_factory=list)
+    preferred_skills: List[str] = Field(default_factory=list)
+    benefits: List[str] = Field(default_factory=list)
+    salary: Optional[dict] = None
     keywords: List[str] = Field(default_factory=list)

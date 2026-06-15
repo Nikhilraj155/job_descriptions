@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, status, BackgroundTasks
 from app.schemas.job_description import (
     JobDescriptionParseRequest,
-    JobDescriptionParseResponse,
+    MedicalJobDescriptionResponse,
 )
 from app.services.jd_parser import JobDescriptionParserService
 from app.services.jd_storage import save_job_description
@@ -15,7 +15,7 @@ jd_parser_service = JobDescriptionParserService()
 
 @router.post(
     "/parse-job-description",
-    response_model=JobDescriptionParseResponse,
+    response_model=MedicalJobDescriptionResponse,
     status_code=status.HTTP_200_OK,
     summary="Parse a Job Description",
     description=(

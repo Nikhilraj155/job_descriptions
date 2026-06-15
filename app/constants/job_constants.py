@@ -19,6 +19,25 @@ REQUIRED_SKILLS_KEYWORDS = [
     "Teamwork", "Documentation", "EMR", "EHR",
     "Patient Diagnosis", "Healthcare Compliance", "Preventive Healthcare",
     "Compassionate Patient Care",
+    # Critical Care & Emergency
+    "POCUS", "Point-of-care Ultrasound", "ECG Interpretation",
+    "Ventilator Management", "Mechanical Ventilation",
+    "Endotracheal Intubation", "Airway Management",
+    "Central Venous Line Insertion", "Central Line Insertion",
+    "Arterial Line Insertion", "Arterial Line Placement",
+    "Sepsis Management", "Trauma Resuscitation",
+    "Rapid Response", "Rapid Response Team",
+    "Triage", "Acute Cardiac Care",
+    "Patient Stabilization", "Clinical Handovers",
+    "Multidisciplinary Collaboration", "Acute Patient Care",
+    "Emergency Procedures", "Emergency Assessment",
+    "Resuscitation", "Cardiopulmonary Resuscitation",
+    "Bedside Decision-making", "Bedside Procedures",
+    "Shift-based On-call", "Continuous Quality Improvement",
+    "Patient Safety", "Evidence-based Decision Making",
+    "Preventive Healthcare Consultation", "Treatment Plan Development",
+    "Patient Examinations", "Diagnostic Test Interpretation",
+    "Medical Ethics Compliance", "Health Records Management",
 ]
 
 PREFERRED_SKILLS_KEYWORDS = [
@@ -36,6 +55,12 @@ PREFERRED_SKILLS_KEYWORDS = [
     "Telemedicine", "Medical Coding", "Healthcare Management",
     "Health Informatics", "Patient Education", "Preventive Care",
     "Communication Skills",
+    # Medical Preferred
+    "Pediatric Advanced Life Support", "PALS",
+    "Neonatal Resuscitation", "NRP",
+    "Hospital Information Systems", "Electronic Clinical Documentation",
+    "Clinical Simulation", "Peer Case Reviews",
+    "Procedural Skill Development",
 ]
 
 EMPLOYMENT_TYPES = [
@@ -67,6 +92,14 @@ CERTIFICATION_KEYWORDS = [
     "Board Certified", "BLS", "ACLS", "ATLS", "PALS", "NRP",
     "Valid License", "State License", "DEA License",
     "Fellowship", "FNB", "MRCP", "FRCS", "MRCS", "USMLE", "PLAB",
+    "MBBS", "MD Physician", "MS General Surgery",
+    "Indian Medical Registration", "Medical Council Registration",
+    "Advanced Cardiac Life Support", "ACLS",
+    "Basic Life Support", "BLS",
+    "Advanced Trauma Life Support", "ATLS",
+    "Pediatric Advanced Life Support", "PALS",
+    "Neonatal Resuscitation Program", "NRP",
+    "Valid Medical License", "Medical Registration",
 ]
 
 JOB_TITLE_KEYWORDS = [
@@ -106,6 +139,11 @@ JOB_TITLE_KEYWORDS = [
     "Nurse", "Staff Nurse", "Nursing Officer", "Registered Nurse",
     "Lab Technician", "Medical Technologist", "Radiology Technician",
     "Hospital Administrator", "Healthcare Administrator",
+    "Emergency Physician", "Emergency Medicine Physician",
+    "Critical Care Physician", "Intensivist",
+    "Acute Care Physician", "Critical Care Specialist",
+    "Emergency Medicine Specialist", "Trauma Surgeon",
+    "Intensive Care Specialist", "ICU Physician",
 ]
 
 MEDICAL_SECTION_HEADERS = [
@@ -131,6 +169,11 @@ INDUSTRY_KEYWORDS = {
         "Nurse", "Staff Nurse", "Nursing Officer", "Registered Nurse",
         "Lab Technician", "Medical Technologist", "Radiology Technician",
         "Hospital Administrator", "Healthcare Administrator",
+        "Emergency Physician", "Emergency Medicine Physician",
+        "Critical Care Physician", "Intensivist",
+        "Acute Care Physician", "Critical Care Specialist",
+        "Emergency Medicine Specialist", "Trauma Surgeon",
+        "Intensive Care Specialist", "ICU Physician",
     ],
     "Technology": [
         "Software Engineer", "Senior Software Engineer", "Staff Software Engineer",
@@ -169,6 +212,12 @@ SOFT_SKILLS = {
     "Decision Making", "Conflict Resolution", "Negotiation",
     "Presentation Skills", "Public Speaking", "Writing Skills",
     "Mentoring", "Coaching",
+    "Clinical Decision-making", "Rapid Decision Making",
+    "Bedside Manner", "Interdisciplinary Collaboration",
+    "Clinical Documentation", "Medical Record Keeping",
+    "Patient Assessment", "Emergency Response",
+    "Crisis Management", "Stress Management",
+    "Shift Work Flexibility", "On-call Responsiveness",
 }
 
 REQUIRED_CONTEXT_WORDS = [

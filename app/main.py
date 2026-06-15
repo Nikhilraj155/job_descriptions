@@ -10,6 +10,7 @@ load_dotenv()
 
 from app.routes import parser
 from app.utils.logger import get_logger
+from app.utils.json_sanitizer import JSONControlCharSanitizer
 from app.database import init_db
 
 logger = get_logger(__name__)
@@ -35,6 +36,8 @@ app.add_middleware(
 )
 
 app.include_router(parser.router)
+
+app.add_middleware(JSONControlCharSanitizer)
 
 
 @app.on_event("startup")
@@ -70,12 +73,22 @@ async def health_check():
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     logger.error(f"Validation failed for request {request.url.path}: {exc.errors()}")
+
+    def safe_serialize(obj):
+        if isinstance(obj, bytes):
+            return repr(obj)
+        if isinstance(obj, dict):
+            return {k: safe_serialize(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [safe_serialize(v) for v in obj]
+        return obj
+
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content={
             "error": "Validation Error",
             "message": "The request payload failed schema validation.",
-            "details": exc.errors(),
+            "details": safe_serialize(exc.errors()),
         },
     )
 

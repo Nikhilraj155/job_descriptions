@@ -45,6 +45,9 @@ _RESPONSIBILITY_VERBS = [
     "evaluate", "assess", "plan", "conduct", "perform", "prepare",
     "maintain", "support", "ensure", "collaborate", "communicate",
     "educate", "counsel", "administer", "order", "interpret",
+    "intubate", "resuscitate", "stabilize", "ventilate",
+    "extubate", "defibrillate", "cannulate", "catheterize",
+    "auscultate", "palpate", "percuss", "auscult",
 ]
 
 _GERUND_TO_BASE = {
@@ -78,6 +81,14 @@ _GERUND_TO_BASE = {
     "administering": "Administer",
     "ordering": "Order",
     "interpreting": "Interpret",
+    "intubating": "Intubate",
+    "resuscitating": "Resuscitate",
+    "stabilizing": "Stabilize",
+    "ventilating": "Ventilate",
+    "extubating": "Extubate",
+    "defibrillating": "Defibrillate",
+    "cannulating": "Cannulate",
+    "catheterizing": "Catheterize",
 }
 
 

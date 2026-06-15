@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from app.routes import parser
+from app.routes import matching, parser
 from app.utils.logger import get_logger
 from app.utils.json_sanitizer import JSONControlCharSanitizer
 from app.database import init_db
@@ -36,6 +36,7 @@ app.add_middleware(
 )
 
 app.include_router(parser.router)
+app.include_router(matching.router)
 
 app.add_middleware(JSONControlCharSanitizer)
 

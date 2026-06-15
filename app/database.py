@@ -25,6 +25,12 @@ _MIGRATIONS = [
     # job_certifications: renamed certification -> name, added required
     "ALTER TABLE job_certifications ADD COLUMN IF NOT EXISTS name VARCHAR(300)",
     "ALTER TABLE job_certifications ADD COLUMN IF NOT EXISTS required BOOLEAN DEFAULT TRUE",
+    # vector embedding columns for semantic search
+    "ALTER TABLE job_descriptions ADD COLUMN IF NOT EXISTS embedding vector(384)",
+    "ALTER TABLE parsed_resumes ADD COLUMN IF NOT EXISTS embedding vector(384)",
+    # vector indexes (HNSW for approximate nearest neighbor)
+    "CREATE INDEX IF NOT EXISTS idx_job_descriptions_embedding ON job_descriptions USING hnsw (embedding vector_cosine_ops)",
+    "CREATE INDEX IF NOT EXISTS idx_parsed_resumes_embedding ON parsed_resumes USING hnsw (embedding vector_cosine_ops)",
 ]
 
 
@@ -52,6 +58,9 @@ def _run_migrations(engine):
 def init_db():
     direct_engine = create_engine(_direct_url())
     try:
+        with direct_engine.connect() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            conn.commit()
         Base.metadata.create_all(bind=direct_engine)
         _run_migrations(direct_engine)
     finally:

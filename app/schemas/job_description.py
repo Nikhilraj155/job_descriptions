@@ -12,6 +12,7 @@ class JobDescriptionParseRequest(BaseModel):
 
 
 class MedicalJobDescriptionResponse(BaseModel):
+    job_id: Optional[str] = Field(None, description="Unique identifier for the stored job description")
     job_title: Optional[str] = None
     department: Optional[str] = None
     industry: Optional[str] = None

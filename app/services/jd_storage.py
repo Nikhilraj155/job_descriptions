@@ -1,11 +1,13 @@
 import json
 from datetime import datetime
+from sqlalchemy import update
 from app.database import SessionLocal
 from app.models import (
     JobDescription, JobSkill, JobEducationRequirement,
     JobCertification, JobResponsibility,
 )
 from app.services.jd_parser import JobDescriptionParseResult
+from app.services.embedding_service import embedding_service
 from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -14,12 +16,14 @@ logger = get_logger(__name__)
 def save_job_description(
     original_text: str,
     result: JobDescriptionParseResult,
+    job_id=None,
 ) -> None:
     try:
         db = SessionLocal()
         try:
             data = result.response
             job = JobDescription(
+                id=job_id,
                 original_text=original_text,
                 job_title=data.job_title,
                 company_name=result.company_name,
@@ -64,6 +68,44 @@ def save_job_description(
 
             db.commit()
             logger.info(f"Saved parsed job description {job.id}: {data.job_title}")
+
+            # Generate embedding
+            try:
+                parts = []
+                if data.job_title:
+                    parts.append(data.job_title)
+                if data.industry:
+                    parts.append(data.industry)
+                if data.location:
+                    parts.append(data.location)
+                if result.summary:
+                    parts.append(result.summary)
+                if data.experience_required:
+                    parts.extend(data.experience_required)
+                if data.responsibilities:
+                    parts.extend(data.responsibilities)
+                for s in data.technical_skills + data.soft_skills:
+                    parts.append(s)
+                for c in data.certifications_required + data.certifications_preferred:
+                    parts.append(c)
+                for edu in data.education:
+                    parts.append(edu)
+                if data.keywords:
+                    parts.extend(data.keywords)
+                if data.preferred_skills:
+                    parts.extend(data.preferred_skills)
+
+                embedding_text = " ".join(parts)
+                embedding_vec = embedding_service.encode(embedding_text)
+                if embedding_vec is not None:
+                    stmt = update(JobDescription).where(JobDescription.id == job.id).values(embedding=embedding_vec)
+                    db.execute(stmt)
+                    db.commit()
+                    logger.debug(f"Embedding stored for job {job.id}")
+                else:
+                    logger.warning(f"Embedding skipped for job {job.id} (encode returned None)")
+            except Exception as e:
+                logger.warning(f"Embedding generation failed for job {job.id} (non-fatal): {e}")
         except Exception:
             db.rollback()
             raise

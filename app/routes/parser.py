@@ -1,3 +1,4 @@
+import uuid
 from fastapi import APIRouter, HTTPException, status, BackgroundTasks
 from app.schemas.job_description import (
     JobDescriptionParseRequest,
@@ -45,9 +46,12 @@ async def parse_job_description(
         logger.info("Processing job description parsing request")
         result = jd_parser_service.parse_job_description(text)
 
-        background_tasks.add_task(save_job_description, text, result)
+        job_id = uuid.uuid4()
+        background_tasks.add_task(save_job_description, text, result, job_id)
 
-        return result.response
+        response = result.response
+        response.job_id = str(job_id)
+        return response
 
     except HTTPException:
         raise

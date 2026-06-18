@@ -25,6 +25,8 @@ _MIGRATIONS = [
     # job_certifications: renamed certification -> name, added required
     "ALTER TABLE job_certifications ADD COLUMN IF NOT EXISTS name VARCHAR(300)",
     "ALTER TABLE job_certifications ADD COLUMN IF NOT EXISTS required BOOLEAN DEFAULT TRUE",
+    # resume_certifications: add certification column (table predates ai-service model)
+    "ALTER TABLE resume_certifications ADD COLUMN IF NOT EXISTS certification VARCHAR(300)",
     # vector embedding columns for semantic search
     "ALTER TABLE job_descriptions ADD COLUMN IF NOT EXISTS embedding vector(384)",
     "ALTER TABLE parsed_resumes ADD COLUMN IF NOT EXISTS embedding vector(384)",

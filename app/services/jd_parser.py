@@ -104,6 +104,8 @@ class JobDescriptionParseResult:
     salary_max: Optional[float] = None
     salary_currency: Optional[str] = None
     summary: Optional[str] = None
+    experience_min: Optional[float] = None
+    experience_max: Optional[float] = None
     required_skills: List[str] = field(default_factory=list)
     preferred_skills: List[str] = field(default_factory=list)
 
@@ -121,8 +123,8 @@ class JobDescriptionParserService:
         for line in lines[:5]:
             line_lower = line.lower()
             if line_lower.startswith("position") or line_lower.startswith("job title"):
-                after = line.split(":", 1)[-1].strip() if ":" in line else line
-                after = after.rstrip(".")
+                after = line.split(":", 1)[-1].strip().strip("*") if ":" in line else line
+                after = re.sub(r"[\u2014\u2013\u2014\u2013].*$", "", after).strip()
                 if after and len(after) < 100:
                     return after
 
@@ -143,20 +145,24 @@ class JobDescriptionParserService:
                 else:
                     return best
 
+        matched_titles = []
         for title in JOB_TITLE_KEYWORDS:
-            if re.search(rf"\b{re.escape(title)}\b", text, re.IGNORECASE):
-                return title
+            if re.search(rf"\b{re.escape(title)}s?\b", text, re.IGNORECASE):
+                matched_titles.append(title)
+        if matched_titles:
+            return max(matched_titles, key=len)
 
-        context_clues = [
-            (["intensivist", "critical care", "icu"], "Critical Care Physician"),
-            (["emergency physician", "emergency medicine", "er", "ed"], "Emergency Physician"),
-            (["physician", "medical practitioner", "clinician", "doctor"], "Physician"),
-            (["medical officer", "healthcare provider"], "Medical Officer"),
-        ]
         text_lower = text.lower()
-        for keywords, fallback_title in context_clues:
-            if any(kw in text_lower for kw in keywords):
-                return fallback_title
+        if any(kw in text_lower for kw in ["intensivist", "critical care", "icu"]):
+            return "Critical Care Physician"
+        if any(kw in text_lower for kw in ["emergency physician", "emergency medicine"]):
+            return "Emergency Physician"
+        if re.search(r"\bER\b", text) or re.search(r"\bED\b", text):
+            return "Emergency Physician"
+        if any(kw in text_lower for kw in ["physician", "medical practitioner", "clinician", "doctor"]):
+            return "Physician"
+        if any(kw in text_lower for kw in ["medical officer", "healthcare provider"]):
+            return "Medical Officer"
 
         return None
 
@@ -225,7 +231,7 @@ class JobDescriptionParserService:
         for line in lines:
             line_lower = line.lower()
             if any(kw in line_lower for kw in ["location", "place of work"]):
-                after = line.split(":", 1)[-1].strip() if ":" in line else line
+                after = line.split(":", 1)[-1].strip().strip("*") if ":" in line else line
                 after = re.sub(r"[\u2014\u2013\u2014\u2013].*$", "", after).strip()
                 if after and len(after) < 100:
                     return after
@@ -279,7 +285,8 @@ class JobDescriptionParserService:
         in_benefits = False
         benefits = []
         section_end_keywords = ["how to apply", "apply", "contact", "about us",
-                                "qualifications", "requirements", "skills", "about you"]
+                                "qualifications", "requirements", "skills", "about you",
+                                "location"]
 
         for line in lines:
             stripped = line.strip().lower().rstrip(":")
@@ -701,6 +708,8 @@ class JobDescriptionParserService:
             salary_max=salary_max,
             salary_currency=salary_currency,
             summary=summary,
+            experience_min=exp_min,
+            experience_max=exp_max,
             required_skills=required_skills,
             preferred_skills=preferred_skills,
         )

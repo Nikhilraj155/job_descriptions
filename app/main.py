@@ -12,6 +12,7 @@ from app.routes import matching, parser
 from app.utils.logger import get_logger
 from app.utils.json_sanitizer import JSONControlCharSanitizer
 from app.database import init_db
+from app.services.embedding_service import embedding_service
 
 logger = get_logger(__name__)
 
@@ -49,6 +50,13 @@ async def on_startup():
         logger.info("Database tables created successfully.")
     except Exception as e:
         logger.warning(f"Database initialization failed (non-fatal): {e}")
+
+    logger.info("Preloading embedding model...")
+    try:
+        embedding_service.is_available()
+        logger.info("Embedding model preloaded successfully.")
+    except Exception as e:
+        logger.warning(f"Embedding model preload failed (non-fatal): {e}")
 
 
 @app.get("/health", status_code=status.HTTP_200_OK, tags=["Health"])

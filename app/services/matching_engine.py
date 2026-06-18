@@ -85,36 +85,13 @@ def _build_candidate_name(pi: Optional[PersonalInfoRef]) -> Optional[str]:
     return " ".join(parts) if parts else None
 
 
-def _get_jd_skills_certs(job_id: UUID) -> Tuple[set, set, Optional[float], Optional[float]]:
+def match_resumes(job_id: UUID, top_k: int = 10) -> Tuple[List[MatchResult], Optional[JobSummary], int]:
     db = SessionLocal()
     try:
         job = db.query(JobDescription).options(
             joinedload(JobDescription.skills),
             joinedload(JobDescription.certifications),
         ).filter(JobDescription.id == job_id).first()
-
-        if not job:
-            return set(), set(), None, None
-
-        skills = set()
-        for s in job.skills:
-            if s.skill:
-                skills.add(s.skill.lower())
-
-        certs = set()
-        for c in job.certifications:
-            if c.name:
-                certs.add(c.name.lower())
-
-        return skills, certs, job.experience_min, job.experience_max
-    finally:
-        db.close()
-
-
-def match_resumes(job_id: UUID, top_k: int = 10) -> Tuple[List[MatchResult], Optional[JobSummary], int]:
-    db = SessionLocal()
-    try:
-        job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
         if not job:
             logger.warning(f"Job {job_id} not found")
             return [], None, 0
@@ -128,7 +105,15 @@ def match_resumes(job_id: UUID, top_k: int = 10) -> Tuple[List[MatchResult], Opt
             employment_type=job.employment_type,
         )
 
-        jd_skills, jd_certs, jd_exp_min, jd_exp_max = _get_jd_skills_certs(job_id)
+        jd_skills = set()
+        jd_certs = set()
+        for s in job.skills:
+            if s.skill:
+                jd_skills.add(s.skill.lower())
+        for c in job.certifications:
+            if c.name:
+                jd_certs.add(c.name.lower())
+        jd_exp_min, jd_exp_max = job.experience_min, job.experience_max
         jd_all_skills = jd_skills | jd_certs
 
         candidate_ids_with_sim = []
